@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation - Podcast Whisperer</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .docs-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            line-height: 1.8;
+        }
+        .docs-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+        .docs-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .docs-nav {
+            margin-bottom: 30px;
+        }
+        .docs-nav a {
+            color: var(--primary);
+            text-decoration: none;
+            margin-right: 20px;
+        }
+        .docs-nav a:hover {
+            text-decoration: underline;
+        }
+        .section {
+            margin-bottom: 50px;
+        }
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+        .section h3 {
+            font-size: 1.5rem;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+        .section h4 {
+            font-size: 1.2rem;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+        }
+        .code-block {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        .code-block code {
+            color: var(--text);
+        }
+        .architecture-diagram {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        .flow-step {
+            background: var(--bg);
+            border-left: 4px solid var(--primary);
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .flow-step h4 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+        .tech-badge {
+            display: inline-block;
+            background: var(--bg-lighter);
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin: 4px;
+            font-size: 0.85rem;
+        }
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .highlight {
+            background: rgba(99, 102, 241, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="docs-container">
+        <div class="docs-header">
+            <h1>📚 Podcast Whisperer Documentation</h1>
+            <p class="subtitle">A comprehensive guide to understanding how this local AI-powered podcast transcription and Q&A system works</p>
+        </div>
+
+        <div class="docs-nav">
+            <a href="/static/index.html">← Back to App</a>
+        </div>
+
+        <!-- Project Overview -->
+        <section class="section">
+            <h2>1. Project Overview</h2>
+            <p>
+                Podcast Whisperer is a fully local, AI-powered system that allows you to upload podcast audio files,
+                transcribe them, and ask natural language questions about the content. Everything runs on your machine
+                without sending data to external APIs, ensuring privacy and control.
+            </p>
+            <h3>Key Features</h3>
+            <ul>
+                <li><strong>Local Transcription:</strong> Uses OpenAI Whisper to transcribe audio files locally - no data sent to external APIs</li>
+                <li><strong>Semantic Search:</strong> Generates embeddings and stores them in PostgreSQL with pgvector for meaning-based search</li>
+                <li><strong>AI-Powered Q&A:</strong> Uses llama.cpp to answer questions based on retrieved context using RAG pattern</li>
+                <li><strong>Multi-Episode Support:</strong> Search across all episodes or filter by podcast name, tags, or specific episodes</li>
+                <li><strong>Background Processing:</strong> Uploads are non-blocking - file uploads complete immediately, processing happens in background</li>
+                <li><strong>Real-Time Monitoring:</strong> Track processing status and view detailed logs in the Jobs page</li>
+                <li><strong>Rich Metadata:</strong> Add podcast name, episode numbers, tags for better organization and filtering</li>
+            </ul>
+        </section>
+
+        <!-- Architecture -->
+        <section class="section">
+            <h2>2. System Architecture</h2>
+            <p>
+                The system follows a modular architecture with clear separation of concerns:
+            </p>
+            
+            <div class="architecture-diagram">
+                <h3>High-Level Architecture</h3>
+                <pre style="margin: 0; color: var(--text);">
+┌─────────────────┐
+│   Web Browser   │
+│   (Frontend)    │
+└────────┬────────┘
+         │ HTTP/REST API
+         ▼
+┌─────────────────┐
+│   FastAPI App   │
+│   (Backend)     │
+└────────┬────────┘
+         │
+         ├──► ┌──────────────┐
+         │    │   Whisper    │
+         │    │ (Transcribe) │
+         │    └──────────────┘
+         │
+         ├──► ┌──────────────┐
+         │    │  llama.cpp   │
+         │    │ (Embeddings) │
+         │    └──────────────┘
+         │
+         ├──► ┌──────────────┐
+         │    │  llama.cpp   │
+         │    │ (Completion) │
+         │    └──────────────┘
+         │
+         └──► ┌──────────────┐
+              │  PostgreSQL  │
+              │  + pgvector  │
+              └──────────────┘
+                </pre>
+            </div>
+
+            <h3>Component Breakdown</h3>
+            
+            <div class="flow-step">
+                <h4>Frontend (Static HTML/CSS/JavaScript)</h4>
+                <p>
+                    The user interface is a single-page application that communicates with the FastAPI backend
+                    via REST API calls. It handles file uploads, displays episodes, and provides a chat interface.
+                </p>
+            </div>
+
+            <div class="flow-step">
+                <h4>Backend (FastAPI)</h4>
+                <p>
+                    FastAPI serves as the API layer, handling HTTP requests, managing database connections,
+                    and orchestrating the various services (transcription, embeddings, completion).
+                </p>
+            </div>
+
+            <div class="flow-step">
+                <h4>Transcription Service (Whisper)</h4>
+                <p>
+                    OpenAI Whisper converts audio files to text. It's loaded once and reused for multiple transcriptions.
+                    The model size can be configured (tiny, base, small, medium, large) based on accuracy vs speed needs.
+                </p>
+            </div>
+
+            <div class="flow-step">
+                <h4>Embedding Service (llama.cpp)</h4>
+                <p>
+                    llama.cpp generates vector embeddings for text chunks. These embeddings capture semantic meaning,
+                    allowing the system to find relevant content even when the exact words don't match.
+                </p>
+            </div>
+
+            <div class="flow-step">
+                <h4>Completion Service (llama.cpp)</h4>
+                <p>
+                    llama.cpp generates natural language responses based on retrieved context chunks. It uses
+                    the same model (or a compatible one) to ensure consistency.
+                </p>
+            </div>
+
+            <div class="flow-step">
+                <h4>Database (PostgreSQL + pgvector)</h4>
+                <p>
+                    PostgreSQL stores episodes, transcripts, chunks, and embeddings. The pgvector extension
+                    enables efficient similarity search using vector operations.
+                </p>
+            </div>
+        </section>
+
+        <!-- Data Flow -->
+        <section class="section">
+            <h2>3. Data Flow</h2>
+            
+            <h3>Upload and Processing Flow</h3>
+            <ol>
+                <li><strong>File Upload:</strong> User uploads an audio file (MP3, WAV, etc.) with metadata (podcast name, episode number, tags)</li>
+                <li><strong>Episode Creation:</strong> System creates an episode record with status "processing" and returns immediately</li>
+                <li><strong>Background Processing:</strong> Processing continues in the background (non-blocking)</li>
+                <li><strong>Transcription:</strong> Whisper transcribes the audio to text (can take several minutes)</li>
+                <li><strong>Chunking:</strong> Transcript is split into overlapping chunks (default: 1000 chars, 200 overlap)</li>
+                <li><strong>Embedding Generation:</strong> Each chunk is converted to a vector embedding</li>
+                <li><strong>Storage:</strong> Chunks and embeddings are stored in PostgreSQL</li>
+                <li><strong>Completion:</strong> Episode status is updated to "completed"</li>
+            </ol>
+            <p><strong>Note:</strong> You can track processing progress in the "Jobs" page, which shows real-time status and logs.</p>
+
+            <h3>Question-Answering Flow</h3>
+            <ol>
+                <li><strong>Question Input:</strong> User asks a question in natural language</li>
+                <li><strong>Question Embedding:</strong> Question is converted to a vector embedding</li>
+                <li><strong>Semantic Search:</strong> System finds the most similar chunks using cosine similarity</li>
+                <li><strong>Context Retrieval:</strong> Top K chunks (default: 5) are retrieved</li>
+                <li><strong>Prompt Construction:</strong> Context chunks are formatted into a prompt</li>
+                <li><strong>LLM Completion:</strong> llama.cpp generates an answer based on the context</li>
+                <li><strong>Response:</strong> Answer is returned to the user</li>
+            </ol>
+        </section>
+
+        <!-- Technologies -->
+        <section class="section">
+            <h2>4. Technologies Used</h2>
+            
+            <h3>Backend Technologies</h3>
+            <p>
+                <span class="tech-badge">Python 3.9+</span>
+                <span class="tech-badge">FastAPI</span>
+                <span class="tech-badge">SQLAlchemy</span>
+                <span class="tech-badge">PostgreSQL</span>
+                <span class="tech-badge">pgvector</span>
+                <span class="tech-badge">OpenAI Whisper</span>
+                <span class="tech-badge">llama.cpp</span>
+            </p>
+
+            <h3>Frontend Technologies</h3>
+            <p>
+                <span class="tech-badge">HTML5</span>
+                <span class="tech-badge">CSS3</span>
+                <span class="tech-badge">Vanilla JavaScript</span>
+            </p>
+
+            <h3>Why These Choices?</h3>
+            <ul>
+                <li><strong>FastAPI:</strong> Modern, fast, async-capable Python web framework with automatic API documentation</li>
+                <li><strong>PostgreSQL + pgvector:</strong> Robust relational database with vector similarity search capabilities</li>
+                <li><strong>Whisper:</strong> State-of-the-art speech recognition that runs locally</li>
+                <li><strong>llama.cpp:</strong> Efficient inference engine for LLMs, supports GGUF format models</li>
+                <li><strong>Vanilla JS:</strong> No framework dependencies, lightweight and fast</li>
+            </ul>
+        </section>
+
+        <!-- How Embeddings Work -->
+        <section class="section">
+            <h2>5. Understanding Embeddings</h2>
+            
+            <p>
+                Embeddings are numerical representations of text that capture semantic meaning. Words or phrases
+                with similar meanings are represented by vectors that are close together in high-dimensional space.
+            </p>
+
+            <h3>How Embeddings Are Generated</h3>
+            <ol>
+                <li>Text is passed to the embedding model (via llama.cpp server)</li>
+                <li>The model processes the text through neural network layers</li>
+                <li>Output is a fixed-size vector (e.g., 4096 dimensions)</li>
+                <li>Each dimension represents some aspect of the text's meaning</li>
+            </ol>
+
+            <h3>Example</h3>
+            <div class="code-block">
+                <code>
+Text: "The podcast discussed machine learning"
+Embedding: [0.123, -0.456, 0.789, ..., 0.234]  (4096 dimensions)
+
+Text: "AI and neural networks were the topic"
+Embedding: [0.145, -0.432, 0.801, ..., 0.221]  (similar values = similar meaning)
+                </code>
+            </div>
+
+            <h3>Why Embeddings Matter</h3>
+            <p>
+                Traditional keyword search only finds exact matches. Embeddings enable <span class="highlight">semantic search</span>,
+                where you can find relevant content even when the exact words don't match. For example, a question about
+                "artificial intelligence" will find chunks discussing "machine learning" or "neural networks" because
+                they're semantically similar.
+            </p>
+        </section>
+
+        <!-- Semantic Search -->
+        <section class="section">
+            <h2>6. Semantic Search with pgvector</h2>
+            
+            <p>
+                pgvector is a PostgreSQL extension that adds vector similarity search capabilities. It allows us to
+                efficiently find the most similar embeddings using distance metrics.
+            </p>
+
+            <h3>How It Works</h3>
+            <ol>
+                <li>All chunk embeddings are stored as vectors in PostgreSQL</li>
+                <li>When a question is asked, it's converted to an embedding</li>
+                <li>pgvector calculates the distance between the question embedding and all chunk embeddings</li>
+                <li>The closest chunks (smallest distance) are returned</li>
+            </ol>
+
+            <h3>Distance Metrics</h3>
+            <p>
+                pgvector supports several distance metrics. We use <span class="highlight">cosine distance</span> (<=> operator),
+                which measures the angle between vectors rather than their magnitude. This is ideal for text embeddings.
+            </p>
+
+            <div class="code-block">
+                <code>
+-- Example SQL query used internally
+SELECT content, 
+       1 - (embedding <=> :query_embedding::vector) as similarity
+FROM chunks
+WHERE episode_id = :episode_id 
+  AND embedding IS NOT NULL
+ORDER BY embedding <=> :query_embedding::vector
+LIMIT 5;
+                </code>
+            </div>
+
+            <h3>Why pgvector?</h3>
+            <ul>
+                <li>Native PostgreSQL integration - no separate vector database needed</li>
+                <li>Efficient indexing with HNSW (Hierarchical Navigable Small World) algorithm</li>
+                <li>Supports millions of vectors with fast search</li>
+                <li>ACID compliance - data consistency guaranteed</li>
+            </ul>
+        </section>
+
+        <!-- LLM Completion -->
+        <section class="section">
+            <h2>7. LLM-Powered Answer Generation</h2>
+            
+            <p>
+                Once relevant chunks are retrieved, they're used as context for the language model to generate
+                a natural language answer.
+            </p>
+
+            <h3>Prompt Construction</h3>
+            <p>
+                The system constructs a prompt that includes:
+            </p>
+            <ul>
+                <li>Instructions for the model</li>
+                <li>Retrieved context chunks (top 5 most relevant)</li>
+                <li>The user's question</li>
+            </ul>
+
+            <div class="code-block">
+                <code>
+Based on the following context, answer the question.
+
+Context 1: [First relevant chunk]
+Context 2: [Second relevant chunk]
+...
+
+Question: [User's question]
+
+Answer:
+                </code>
+            </div>
+
+            <h3>Why This Approach?</h3>
+            <ul>
+                <li><strong>Grounded Responses:</strong> Answers are based on actual content, not general knowledge</li>
+                <li><strong>Reduced Hallucination:</strong> Model can only use provided context</li>
+                <li><strong>Efficiency:</strong> Only processes relevant chunks, not entire transcripts</li>
+                <li><strong>Transparency:</strong> Users can see which chunks were used</li>
+            </ul>
+
+            <h3>Retrieval-Augmented Generation (RAG)</h3>
+            <p>
+                This pattern is called <span class="highlight">Retrieval-Augmented Generation (RAG)</span>. It combines:
+            </p>
+            <ol>
+                <li><strong>Retrieval:</strong> Finding relevant information (semantic search)</li>
+                <li><strong>Augmentation:</strong> Adding context to the prompt</li>
+                <li><strong>Generation:</strong> Creating the answer (LLM completion)</li>
+            </ol>
+        </section>
+
+        <!-- Chunking Strategy -->
+        <section class="section">
+            <h2>8. Text Chunking Strategy</h2>
+            
+            <p>
+                Long transcripts need to be split into smaller chunks for embedding generation. The chunking strategy
+                affects search quality.
+            </p>
+
+            <h3>Current Strategy</h3>
+            <ul>
+                <li><strong>Chunk Size:</strong> 1000 characters (configurable)</li>
+                <li><strong>Overlap:</strong> 200 characters between chunks</li>
+                <li><strong>Sentence-Aware:</strong> Tries to break at sentence boundaries</li>
+            </ul>
+
+            <h3>Why Overlap?</h3>
+            <p>
+                Overlapping chunks ensure that information spanning chunk boundaries isn't lost. If a topic is discussed
+                across two chunks, both chunks will contain some of that information, increasing the chance of retrieval.
+            </p>
+
+            <h3>Example</h3>
+            <div class="code-block">
+                <code>
+Chunk 1: [characters 0-1000]
+Chunk 2: [characters 800-1800]  ← 200 char overlap
+Chunk 3: [characters 1600-2600] ← 200 char overlap
+                </code>
+            </div>
+        </section>
+
+        <!-- Database Schema -->
+        <section class="section">
+            <h2>9. Database Schema</h2>
+            
+            <h3>Episodes Table</h3>
+            <div class="code-block">
+                <code>
+CREATE TABLE episodes (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR,
+    filename VARCHAR NOT NULL,
+    transcript TEXT,
+    status VARCHAR DEFAULT 'processing',
+    created_at TIMESTAMP DEFAULT NOW()
+);
+                </code>
+            </div>
+
+            <h3>Chunks Table</h3>
+            <div class="code-block">
+                <code>
+CREATE TABLE chunks (
+    id SERIAL PRIMARY KEY,
+    episode_id INTEGER REFERENCES episodes(id),
+    content TEXT NOT NULL,
+    chunk_index INTEGER NOT NULL,
+    embedding VECTOR(4096)  -- pgvector column
+);
+                </code>
+            </div>
+
+            <h3>Key Design Decisions</h3>
+            <ul>
+                <li><strong>Separate Tables:</strong> Episodes and chunks are separate for flexibility</li>
+                <li><strong>Status Field:</strong> Tracks processing state (processing/completed/failed)</li>
+                <li><strong>Vector Column:</strong> pgvector extension enables efficient similarity search</li>
+                <li><strong>Indexing:</strong> pgvector creates indexes for fast search</li>
+            </ul>
+        </section>
+
+        <!-- API Endpoints -->
+        <section class="section">
+            <h2>10. API Endpoints</h2>
+            
+            <h3>POST /upload</h3>
+            <p>Upload a podcast audio file. Returns immediately; processing happens in background.</p>
+            <div class="code-block">
+                <code>
+Request: multipart/form-data with:
+  - file: Audio file (required)
+  - podcast_name: Podcast series name (optional)
+  - title: Episode title (optional)
+  - episode_number: Episode number (optional)
+  - tags: Comma-separated tags (optional)
+
+Response: {
+    "id": 1,
+    "filename": "podcast.mp3",
+    "podcast_name": "My Podcast",
+    "episode_number": 42,
+    "tags": "AI, technology",
+    "status": "processing",  // Will be "completed" when done
+    "created_at": "2025-11-17T10:00:00"
+}
+                </code>
+            </div>
+
+            <h3>POST /ask</h3>
+            <p>Ask a question about episodes</p>
+            <div class="code-block">
+                <code>
+Request: {
+    "question": "What was discussed?",
+    "episode_id": 1  // optional, null for all episodes
+}
+Response: {
+    "answer": "The podcast discussed...",
+    "relevant_chunks": [...]
+}
+                </code>
+            </div>
+
+            <h3>GET /episodes</h3>
+            <p>List episodes with optional filtering</p>
+            <div class="code-block">
+                <code>
+Query Parameters:
+  - status: Filter by status (processing/completed/failed)
+  - podcast_name: Filter by podcast name
+  - tag: Filter by tag
+
+Response: [{
+    "id": 1,
+    "filename": "podcast.mp3",
+    "podcast_name": "My Podcast",
+    "episode_number": 42,
+    "tags": "AI, technology",
+    "status": "completed",
+    "created_at": "2025-11-17T10:00:00"
+}, ...]
+                </code>
+            </div>
+
+            <h3>GET /episodes/{id}</h3>
+            <p>Get specific episode details</p>
+
+            <h3>GET /jobs</h3>
+            <p>Get all processing/failed jobs with latest logs</p>
+
+            <h3>GET /episodes/{id}/logs</h3>
+            <p>Get detailed processing logs for an episode</p>
+        </section>
+
+        <!-- Performance Considerations -->
+        <section class="section">
+            <h2>11. Performance Considerations</h2>
+            
+            <h3>Processing Time</h3>
+            <ul>
+                <li><strong>Transcription:</strong> ~1-2x audio length (depends on model size and CPU)</li>
+                <li><strong>Embedding Generation:</strong> ~0.5-1 second per chunk</li>
+                <li><strong>Semantic Search:</strong> Milliseconds (thanks to pgvector indexing)</li>
+                <li><strong>LLM Completion:</strong> ~2-5 seconds depending on model and response length</li>
+            </ul>
+
+            <h3>Optimization Strategies</h3>
+            <ul>
+                <li><strong>Model Size:</strong> Smaller Whisper models are faster but less accurate</li>
+                <li><strong>Chunk Size:</strong> Larger chunks = fewer embeddings but less granular search</li>
+                <li><strong>Batch Processing:</strong> Embeddings could be generated in batches</li>
+                <li><strong>Caching:</strong> Transcripts and embeddings are cached in the database</li>
+                <li><strong>Indexing:</strong> pgvector indexes speed up similarity search</li>
+            </ul>
+        </section>
+
+        <!-- Future Improvements -->
+        <section class="section">
+            <h2>12. Future Improvements</h2>
+            
+            <ul>
+                <li><strong>Job Queue:</strong> Use Celery or similar for async processing</li>
+                <li><strong>Real-Time Progress:</strong> WebSocket updates during transcription</li>
+                <li><strong>Better Chunking:</strong> Semantic chunking based on topic boundaries</li>
+                <li><strong>Metadata Extraction:</strong> Extract speakers, topics, timestamps</li>
+                <li><strong>Export Features:</strong> Export transcripts, summaries, Q&A sessions</li>
+                <li><strong>Multi-Model Support:</strong> Allow choosing different embedding/completion models</li>
+                <li><strong>Fine-Tuning:</strong> Fine-tune models on podcast-specific data</li>
+            </ul>
+        </section>
+
+        <!-- Learning Resources -->
+        <section class="section">
+            <h2>13. Learning Resources</h2>
+            
+            <h3>Key Concepts to Explore</h3>
+            <ul>
+                <li><strong>Vector Embeddings:</strong> How neural networks create semantic representations</li>
+                <li><strong>RAG (Retrieval-Augmented Generation):</strong> Combining search with LLMs</li>
+                <li><strong>Semantic Search:</strong> Finding information by meaning, not keywords</li>
+                <li><strong>pgvector:</strong> Vector similarity search in PostgreSQL</li>
+                <li><strong>llama.cpp:</strong> Efficient LLM inference</li>
+                <li><strong>Whisper:</strong> Speech recognition models</li>
+            </ul>
+
+            <h3>Recommended Reading</h3>
+            <ul>
+                <li>OpenAI Whisper Paper: "Robust Speech Recognition via Large-Scale Weak Supervision"</li>
+                <li>RAG Paper: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"</li>
+                <li>pgvector Documentation: https://github.com/pgvector/pgvector</li>
+                <li>llama.cpp GitHub: https://github.com/ggerganov/llama.cpp</li>
+            </ul>
+        </section>
+
+        <div style="text-align: center; margin-top: 60px; padding-top: 40px; border-top: 2px solid var(--border);">
+            <p style="color: var(--text-muted);">
+                Built for learning and exploration. Happy coding! 🚀
+            </p>
+            <a href="/static/index.html" style="color: var(--primary); text-decoration: none; margin-top: 20px; display: inline-block;">
+                ← Back to App
+            </a>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,195 @@
+---
+---
+
+<aside class="sidebar">
+	<div class="sidebar-section">
+		<h3>Podcast</h3>
+		<div class="filters-section">
+			<select id="podcastFilter" class="filter-select">
+				<option value="">All Podcasts</option>
+			</select>
+		</div>
+	</div>
+	
+	<div class="sidebar-section" style="flex: 1; overflow-y: auto; padding-top: 0; display: flex; flex-direction: column;">
+		<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+			<h3 style="margin-bottom: 0;">Episodes</h3>
+			<span id="episodeCount" class="episode-count">0</span>
+		</div>
+		
+		<div class="search-box-wrapper">
+			<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+				<circle cx="11" cy="11" r="8"></circle>
+				<path d="m21 21-4.35-4.35"></path>
+			</svg>
+			<input 
+				type="text" 
+				id="episodeSearch" 
+				class="search-box" 
+				placeholder="Search episodes..."
+			/>
+			<button id="clearSearch" class="clear-search" style="display: none;">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+					<line x1="18" y1="6" x2="6" y2="18"></line>
+					<line x1="6" y1="6" x2="18" y2="18"></line>
+				</svg>
+			</button>
+		</div>
+		
+		<div class="episodes-sidebar" id="episodesList">
+			<div class="loading">Loading...</div>
+		</div>
+	</div>
+</aside>
+
+<style>
+	.sidebar {
+		width: var(--sidebar-width);
+		background: var(--bg-light);
+		border-right: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+
+	.sidebar-section {
+		padding: 20px;
+	}
+
+	.sidebar-section h3 {
+		font-size: 0.7rem;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+		color: var(--text-dim);
+		margin-bottom: 16px;
+		font-weight: 600;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.sidebar-section h3::before {
+		content: '';
+		width: 3px;
+		height: 14px;
+		background: var(--accent);
+		border-radius: 2px;
+	}
+
+	.filters-section {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.filter-select {
+		padding: 10px 12px;
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		color: var(--text);
+		font-size: 0.9rem;
+		cursor: pointer;
+		transition: all 0.2s ease;
+	}
+
+	.filter-select:hover {
+		border-color: var(--border-light);
+	}
+
+	.filter-select:focus {
+		outline: none;
+		border-color: var(--primary);
+		box-shadow: 0 0 0 3px var(--glow);
+	}
+
+	.episodes-sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.loading {
+		padding: 40px;
+		text-align: center;
+		color: var(--text-dim);
+		font-size: 0.95rem;
+	}
+
+	.episode-count {
+		background: var(--bg);
+		color: var(--text-dim);
+		font-size: 0.75rem;
+		padding: 4px 10px;
+		border-radius: 12px;
+		font-weight: 600;
+		border: 1px solid var(--border);
+	}
+
+	.search-box-wrapper {
+		position: relative;
+		margin-bottom: 12px;
+	}
+
+	.search-icon {
+		position: absolute;
+		left: 12px;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 16px;
+		height: 16px;
+		color: var(--text-dim);
+		pointer-events: none;
+		stroke-width: 2;
+	}
+
+	.search-box {
+		width: 100%;
+		padding: 10px 36px 10px 36px;
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		color: var(--text);
+		font-size: 0.9rem;
+		transition: all 0.2s ease;
+	}
+
+	.search-box:focus {
+		outline: none;
+		border-color: var(--primary);
+		box-shadow: 0 0 0 3px var(--glow);
+	}
+
+	.search-box::placeholder {
+		color: var(--text-dim);
+	}
+
+	.clear-search {
+		position: absolute;
+		right: 8px;
+		top: 50%;
+		transform: translateY(-50%);
+		background: none;
+		border: none;
+		padding: 4px;
+		cursor: pointer;
+		color: var(--text-dim);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--radius-sm);
+		transition: all 0.2s ease;
+	}
+
+	.clear-search svg {
+		width: 16px;
+		height: 16px;
+		stroke-width: 2;
+	}
+
+	.clear-search:hover {
+		color: var(--text);
+		background: var(--bg-light);
+	}
+</style>
+

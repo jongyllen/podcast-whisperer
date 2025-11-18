@@ -1,0 +1,89 @@
+---
+import StatusIndicator from './StatusIndicator.astro';
+---
+
+<header class="app-header">
+	<div class="logo">
+		<svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+			<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+			<path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+			<line x1="12" y1="19" x2="12" y2="23"></line>
+			<line x1="8" y1="23" x2="16" y2="23"></line>
+		</svg>
+		<span class="logo-text">Podcast Whisperer</span>
+	</div>
+	
+	<div class="header-actions">
+		<StatusIndicator />
+	</div>
+</header>
+
+<style>
+	.app-header {
+		height: var(--header-height);
+		background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-lighter) 100%);
+		border-bottom: 1px solid var(--border);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 30px;
+		box-shadow: 0 4px 12px var(--shadow);
+		z-index: 100;
+	}
+
+	.logo {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		user-select: none;
+	}
+
+	.logo-icon {
+		width: 32px;
+		height: 32px;
+		stroke-width: 2.5;
+		stroke: var(--primary);
+		filter: drop-shadow(0 2px 4px rgba(99, 102, 241, 0.3));
+	}
+
+	.logo-text {
+		font-size: 1.35rem;
+		font-weight: 700;
+		color: var(--text);
+		letter-spacing: -0.02em;
+	}
+
+	.header-actions {
+		display: flex;
+		gap: 12px;
+		align-items: center;
+	}
+
+	.btn-icon {
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		background: transparent;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		color: var(--text-muted);
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: all 0.2s ease;
+	}
+
+	.btn-icon svg {
+		width: 18px;
+		height: 18px;
+		stroke-width: 2;
+	}
+
+	.btn-icon:hover {
+		background: var(--bg-hover);
+		border-color: var(--border-light);
+		color: var(--text);
+	}
+</style>
+
